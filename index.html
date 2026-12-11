@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tank: the house base, built in one house first | Mortar</title>
+<meta name="description" content="Tank is running in one house today: one room camera, an event log, a Discord bridge, and a dedicated box on the way. Local-first, consent-first, honest about what is not built yet.">
+<style>
+  :root{--bg:#0a0a0a;--panel:#141414;--panel2:#1b1b1b;--line:#2b2b2b;--text:#f2f2f2;--muted:#a8a8a8;--teal:#2dd4bf;--ok:#7bc47f;--warn:#e0b34c;--radius:14px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  a{color:var(--teal)}
+  .wrap{max-width:1020px;margin:0 auto;padding:0 20px 64px}
+  header{padding:52px 0 8px}
+  .kicker{color:var(--teal);letter-spacing:.22em;text-transform:uppercase;font-size:.78rem;font-weight:700}
+  h1{font-size:2.8rem;margin:.25em 0 .15em;line-height:1.1}
+  .lede{color:var(--muted);max-width:62ch;font-size:1.08rem}
+  .rule{height:4px;background:var(--teal);border-radius:2px;margin:26px 0 6px}
+  h2{font-size:1.5rem;margin:0 0 6px}
+  h2 .small{display:block;font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);font-weight:700;margin-bottom:4px}
+  section{padding:38px 0 6px}
+  section p{color:var(--muted);max-width:70ch}
+  .glance{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:18px}
+  .tile{display:block;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:var(--radius);padding:16px 14px;text-decoration:none;color:var(--text)}
+  .tile:hover{border-color:var(--teal)}
+  .tile b{display:block;font-size:1rem;margin-bottom:2px}
+  .tile span{color:var(--muted);font-size:.85rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .card h3{margin:0 0 6px;font-size:1.05rem}
+  .card p{margin:0;color:var(--muted);font-size:.94rem}
+  .mock{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:16px}
+  .mock .bar{background:var(--panel2);padding:10px 16px;font-weight:700;font-size:.9rem;letter-spacing:.04em;display:flex;justify-content:space-between;align-items:center}
+  .mock .bar .tag{color:var(--muted);font-weight:400;font-size:.8rem}
+  .row{display:flex;gap:10px;align-items:baseline;padding:9px 16px;border-top:1px solid #222}
+  .row .t{flex:1}
+  .row .t small{display:block;color:var(--muted)}
+  .chip{font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:99px;white-space:nowrap}
+  .chip.done{background:#17301b;color:var(--ok)} .chip.prog{background:#2e2410;color:var(--warn)}
+  .chip.plan{background:#262626;color:var(--muted)} .chip.open{background:#2e2410;color:var(--warn)}
+  .chip.cat{background:#20262b;color:#9fc3d8}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+  .flow .step{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.9rem}
+  .flow .arr{color:var(--teal)}
+  .note{border-left:3px solid var(--teal);padding:2px 0 2px 14px;color:var(--muted);margin-top:16px;max-width:70ch}
+  footer{margin-top:56px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:.9rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .ex{font-size:.72rem;color:var(--muted);border:1px dashed #3a3a3a;border-radius:6px;padding:1px 6px;margin-left:8px;vertical-align:middle}
+  .stage h2{font-size:clamp(38px,7vw,65px);line-height:1.05;letter-spacing:-.01em;margin:0 0 10px}
+  .stage .hook{color:var(--text);font-size:1.35rem;font-weight:600;line-height:1.3;margin:0 0 18px;max-width:34ch}
+  .stage details{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:0 18px;max-width:760px}
+  .stage summary{cursor:pointer;padding:15px 0;font-weight:700;color:var(--teal)}
+  .stage summary:hover{text-decoration:underline}
+  .stage .specs{margin:0 0 6px;padding-left:20px;color:var(--muted)}
+  .stage .specs li{margin:7px 0}
+  .stage .specs b{color:var(--text)}
+  .stage details details{background:var(--panel2);margin:14px 0 18px}
+  .stage details details p{font-size:.95rem}
+  .stage details details p:last-child{margin-bottom:18px}
+
+  /* Fade and scroll, from AutoEnpurrtainment (Pierce, Dec 11 2026).
+     Edge fades wait for the scroll so the title never sits under one;
+     reveal is script-added, so no-JS and print keep the whole page. */
+  html{scroll-behavior:smooth}
+  section[id]{scroll-margin-top:21vh}
+  body::before, body::after{content:""; position:fixed; left:0; right:0; height:20vh; z-index:50; pointer-events:none; opacity:0; transition:opacity .45s ease}
+  body::before{top:0; background:linear-gradient(to bottom, var(--bg) 0%, transparent 100%)}
+  body::after{bottom:0; background:linear-gradient(to top, var(--bg) 0%, transparent 100%)}
+  html.fx-scrolled body::before{opacity:1}
+  html.fx-on body::after{opacity:1}
+  html.fx-end body::after{opacity:0}
+  @keyframes fxFadeUp{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:none}}
+  @keyframes fxLogoIn{from{opacity:0}to{opacity:1}}
+  header > *{animation:fxFadeUp 1.1s ease-out both}
+  header > img{animation:fxLogoIn 1.6s ease-out both}
+  header > *:nth-child(2){animation-delay:.2s}
+  header > *:nth-child(3){animation-delay:.35s}
+  header > *:nth-child(4){animation-delay:.6s}
+  header > *:nth-child(5){animation-delay:.8s}
+  header > *:nth-child(6){animation-delay:.9s}
+  .reveal{opacity:0; transform:translateY(26px); transition:opacity .8s ease, transform .8s ease}
+  .reveal.in{opacity:1; transform:none}
+  .tile{transition:border-color .25s, transform .25s, box-shadow .25s}
+  .tile:hover{transform:translateY(-3px); box-shadow:0 12px 32px rgba(0,0,0,.45)}
+  #fxTop{position:fixed; right:1.1rem; bottom:1.2rem; z-index:60; padding:.6rem 1rem; border:1px solid var(--line); border-radius:999px; background:rgba(10,10,10,.88); color:var(--teal); font:600 .8rem/1 "Segoe UI", system-ui, sans-serif; letter-spacing:.14em; text-transform:uppercase; cursor:pointer; opacity:0; transform:translateY(10px); pointer-events:none; transition:opacity .45s ease, transform .45s ease}
+  #fxTop.show{opacity:1; transform:none; pointer-events:auto}
+  #fxTop:hover{border-color:var(--teal)}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    header > *{animation:none}
+    .reveal{opacity:1; transform:none; transition:none}
+    .tile{transition:none} .tile:hover{transform:none}
+    body::before, body::after, #fxTop{transition:none}
+  }
+  @media print{
+    body::before, body::after, #fxTop{display:none}
+    .reveal{opacity:1 !important; transform:none !important}
+  }
+
+  /* External link map, bottom of every page (Pierce, Dec 11 2026). Surface layer: small chips, site colors. */
+  .linkmap{flex-basis:100%;width:100%;margin-top:14px;font-size:.82rem;line-height:1.6}
+  .linkmap p{margin:.35rem 0}
+  .linkmap-label{display:inline-block;margin-right:.5rem;color:var(--muted);font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+  .linkmap a{display:inline-block;margin:0 .35rem .35rem 0;padding:.12rem .55rem;border:1px solid var(--line);border-radius:999px;color:var(--teal);text-decoration:none}
+  .linkmap a:hover{border-color:var(--teal)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">Mortar · Product</div>
+  <h1>Tank</h1>
+  <p class="lede">Hey, look at this thing. Tank is running in one house today, on a laptop for now: an event log, one room camera catching motion in bursts, a Discord bridge, and Home Assistant in the house. A dedicated box is coming. More houses later, if this one earns it.</p>
+  <div class="rule"></div>
+</header>
+
+<section id="glance">
+  <h2><span class="small">Start here</span>At a glance</h2>
+  <div class="glance">
+    <a class="tile" href="#system"><b>The System</b><span>One base, one house today</span></a>
+    <a class="tile" href="#nodes"><b>House Nodes</b><span>One today, the rest planned</span></a>
+    <a class="tile" href="#build"><b>Build Tracker</b><span>The build-out checklist</span></a>
+    <a class="tile" href="#decisions"><b>Decisions</b><span>Questions, answered on record</span></a>
+    <a class="tile" href="#reports"><b>Problem Reports</b><span>Planned, not built yet</span></a>
+    <a class="tile" href="#shield"><b>The Shield</b><span>Consent, approval, audit</span></a>
+    <a class="tile" href="#nonprofit"><b>Nonprofit By Design</b><span>Open research, public failures</span></a>
+    <a class="tile" href="#ownership"><b>Ownership</b><span>Not for sale, no customers</span></a>
+    <a class="tile" href="#presenter"><b>The Human Presenter</b><span>Who explains the instrument</span></a>
+  </div>
+</section>
+
+<section id="system">
+  <h2><span class="small">Chapter 1</span>The System</h2>
+  <p>The design is a base a group of houses could share, with a Pilot living in each house. Today there is one house, one Pilot, and Tank running interim on a laptop while its dedicated box is on the way. Tank keeps the record and the rules; the Pilot does the day-to-day at home.</p>
+  <div class="grid">
+    <div class="card"><h3>Tank: the base</h3><p>One per region is the plan. Today: one house. Tank stores the record, keeps a first-cut backup bundle, and sets the rules. The restore drill is still on the checklist, so nobody is calling backups proven yet.</p></div>
+    <div class="card"><h3>Pilot: per house</h3><p>One per house, riding alongside it. Ours watches one room in motion bursts, keeps the event log honest, and carries the Discord bridge. The full front desk is still being built.</p></div>
+    <div class="card"><h3>Terminals: the face</h3><p>Planned, not built yet: a phone-style screen behind a two-way mirror, opt-in. On, the Pilot is there; off, it is just a mirror.</p></div>
+  </div>
+  <div class="flow">
+    <span class="step">House events</span><span class="arr">→</span>
+    <span class="step">Pilot handles it locally</span><span class="arr">→</span>
+    <span class="step">Relays to Tank</span><span class="arr">→</span>
+    <span class="step">Logged</span>
+  </div>
+</section>
+
+<section id="nodes">
+  <h2><span class="small">Chapter 2</span>House Nodes<span class="ex">Example data</span></h2>
+  <p>One house is real. The rest of this map is the plan, labeled that way on purpose.</p>
+  <div class="mock">
+    <div class="bar">Nodes <span class="tag">1 house today</span></div>
+    <div>
+      <div class="row"><div class="t"><b>House A: Headquarters</b><small>The real one · first Pilot · Tank interim on a laptop · one room camera</small></div><span class="chip done">HQ · Pilot live</span></div>
+      <div class="row"><div class="t"><b>House B: Rental</b><small>Rental property · no Pilot there today · a terminal there is planned only</small></div><span class="chip plan">Pilot planned</span></div>
+      <div class="row"><div class="t"><b>House C: Next</b><small>The pattern repeats: new house, new Pilot, same base</small></div><span class="chip plan">Planned</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="build">
+  <h2><span class="small">Chapter 3</span>Build Tracker<span class="ex">Example data</span></h2>
+  <p>The build-out is one checklist, grouped by kind of work. Nothing counts as done until a test passes that the owner can see.</p>
+  <div class="mock">
+    <div class="bar">Build-out checklist <span class="tag">by category</span></div>
+    <div>
+      <div class="row"><span class="chip cat">Bots</span><div class="t"><b>Pilot v1: first house</b><small>Event log, one room camera, Discord bridge; front desk still early</small></div><span class="chip prog">In progress</span></div>
+      <div class="row"><span class="chip cat">Backup</span><div class="t"><b>All-in-one backup bundle</b><small>A bundle exists; credentials never included. Scheduled live backup still to prove</small></div><span class="chip prog">First cut</span></div>
+      <div class="row"><span class="chip cat">Backup</span><div class="t"><b>Restore drill</b><small>Not run yet: the bundle would need to restore onto a clean machine and pass its tests</small></div><span class="chip plan">Planned</span></div>
+      <div class="row"><span class="chip cat">Terminals</span><div class="t"><b>Tenant terminal</b><small>Mirror terminal: the tenant types the problem, the Pilot asks the standard questions and files the report</small></div><span class="chip plan">Planned</span></div>
+      <div class="row"><span class="chip cat">Servers</span><div class="t"><b>Dedicated Tank box</b><small>Coming. Tank runs interim on a laptop until it lands</small></div><span class="chip plan">Planned</span></div>
+      <div class="row"><span class="chip cat">Cooling</span><div class="t"><b>Server-room cooling</b><small>Heat pulled up and out; cold air in its own channels</small></div><span class="chip open">Open question</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="decisions">
+  <h2><span class="small">Chapter 4</span>Decisions<span class="ex">Example data</span></h2>
+  <p>Design questions are tracked like work: asked once, decided once, kept on record with the reasoning, so settled calls do not get re-litigated by accident.</p>
+  <div class="mock">
+    <div class="bar">Questions &amp; decisions <span class="tag">the spec list</span></div>
+    <div>
+      <div class="row"><div class="t"><b>Fail-safe on big spends</b><small>Decided: a gated release. One project at a time, human check-in before the next release, so one failure cannot cascade.</small></div><span class="chip done">Decided</span></div>
+      <div class="row"><div class="t"><b>Credentials in the backup</b><small>Decided: passwords stay out, no exception. The owner re-enters them by hand at restore time.</small></div><span class="chip done">Decided</span></div>
+      <div class="row"><div class="t"><b>One system per concern</b><small>Decided: separate boxes per job rather than folding everything into one, so a failure stays in its lane.</small></div><span class="chip done">Decided</span></div>
+      <div class="row"><div class="t"><b>Storage layout</b><small>Decided: one pooled resource with a running tally, not fixed slices per area.</small></div><span class="chip done">Decided</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="reports">
+  <h2><span class="small">Chapter 5</span>Problem Reports<span class="ex">Example data</span></h2>
+  <p>Planned, not live. No tenant terminal exists yet, and there are no outside customers. The idea: a tenant would type the problem into a mirror terminal, the Pilot would ask the regular questions, and the report would move through a visible sequence.</p>
+  <div class="flow">
+    <span class="step">Reported</span><span class="arr">→</span>
+    <span class="step">Dispatched</span><span class="arr">→</span>
+    <span class="step">Resolved</span>
+  </div>
+  <div class="mock">
+    <div class="bar">Problem board <span class="tag">example only</span></div>
+    <div>
+      <div class="row"><div class="t"><b>Kitchen: faucet dripping</b><small>Example report · photos attached by the tenant · routed to the regular handyman</small></div><span class="chip prog">Dispatched</span></div>
+      <div class="row"><div class="t"><b>Bathroom: exhaust fan loud</b><small>Example report · troubleshooting questions answered at the terminal</small></div><span class="chip plan">Reported</span></div>
+      <div class="row"><div class="t"><b>Entry: smart lock battery low</b><small>Example report · flagged by the house itself before it failed</small></div><span class="chip done">Resolved</span></div>
+    </div>
+  </div>
+  <p class="note">Later, contractors would get the same terminals from their side: order parts, post updates, and punch time cards against a report. None of that is running today.</p>
+</section>
+
+<section id="shield">
+  <h2><span class="small">Chapter 6</span>The Shield</h2>
+  <p>The Shield is Tank's governance layer, being built in as Tank grows: consent, gates, and logs, so the house does not run away from its owner.</p>
+  <div class="grid">
+    <div class="card"><h3>Consent ledger</h3><p>Being built: a written record of what the system may watch, track, or automate, per person and per device, revocable. Today the limits live in written rules, not a finished ledger.</p></div>
+    <div class="card"><h3>Approval gates</h3><p>No spending, no publishing, no rule changes without the owner's yes. The gate is the product, not a setting.</p></div>
+    <div class="card"><h3>Audit trail</h3><p>Actions get logged where Tank can see them, and the log is readable. Not every action can be undone, so risky ones stop for a yes first. No pretending otherwise.</p></div>
+    <div class="card"><h3>Master controls stay human</h3><p>Flush, reset, and master power always stay in the owner's hands, never the Pilot's. A Pilot may suggest; it may not seize the controls.</p></div>
+  </div>
+</section>
+
+<section id="nonprofit">
+  <h2><span class="small">Chapter 7</span>Nonprofit By Design</h2>
+  <p style="color:var(--text);font-size:1.15rem;font-weight:600;margin:6px 0">One house tested in public, failures published alongside every win.</p>
+  <p>Tank is Mortar lab work, headed nonprofit. Entity and tax status are not decided or formed yet, and no tax status is claimed. Results stay public, failures included. The rental house on this page stays separate, personal and commercial. It is a planned test setting, not part of the nonprofit direction.</p>
+</section>
+
+<section id="ownership">
+  <h2><span class="small">Chapter 8</span>Ownership</h2>
+  <p>Tank is not for sale, and it has no outside customers. Nobody is certified to install it, and there is no price, offer, or decided model. If that ever changes, it will be stated plainly here first.</p>
+</section>
+
+<section id="thesis-test" class="stage">
+  <h2><span class="small">What Tank is for</span>The Test Instrument</h2>
+  <p class="hook">One base where the bots report. One record to check.</p>
+  <details>
+    <summary>The specs: Tank's job in the thesis</summary>
+    <ul class="specs">
+      <li><b>The claim it tests:</b> Pierce's thesis, stated December 11, 2026: “the "right" way to use AI in everyday life, consolidate, remove redundancies, 1 bot translator for all your bot needs.” The full argument lives on the <a href="https://mortarpg.com#thesis">Mortar page</a>. Tank is not the argument. Tank is the instrument that can prove it wrong.</li>
+      <li><b>Consolidation point:</b> the house's bots report to one base instead of keeping separate stories. Today that is one house: one room camera catching motion in bursts, Home Assistant, and a Discord bridge, with Tank running interim on a laptop while its dedicated box is on the way.</li>
+      <li><b>The record:</b> one event log and one decisions record, readable by the owner. A claim about removing redundancies needs receipts: what came in, what was already on file, what the system did, and what it missed.</li>
+      <li><b>The rules:</b> the Shield sits at the same base: approval gates, audit trail, master controls in the owner's hands. Consolidation without governance would just be a bigger thing to go wrong.</li>
+      <li><b>Status:</b> the thesis is planned, not written and not approved; the master's coursework behind it starts January 6, 2027. Tank stays nonprofit by design only, entity and tax status not formed, and not for sale.</li>
+    </ul>
+    <details>
+      <summary>The deep reasoning: how the instrument can fail the claim</summary>
+      <p>An instrument earns its keep by being able to say no. If Tank only ever produced demos, the thesis would be marketing with logs attached. So the readings that matter are the unflattering ones: duplicate notices the consolidation was supposed to remove, items filed twice, events the camera or the bridge missed, tasks that took more steps through one translator than through the vendor's own app, and every time the human had to step in and do the integration by hand.</p>
+      <p>The comparison is this house against its own app per bot baseline, with failure conditions written down before the results. One house, one camera, and an interim laptop are limits, stated plainly: a reading here is a first measurement, not a general law, and a dedicated box and more of the house wired in are planned, not present. If the numbers say the scatter was better, that result gets published in the same place as the wins. That is what the base is for.</p>
+    </details>
+  </details>
+</section>
+
+<section id="presenter" class="stage">
+  <h2><span class="small">Chapter 9</span>The Human Presenter</h2>
+  <p class="hook">Tank is the instrument. Pierce explains what it actually shows.</p>
+  <details>
+    <summary>The specs: who presents this research</summary>
+    <ul class="specs">
+      <li><b>Role:</b> Pierce builds Tank, runs it in his own house, and presents the results himself. He is auditioning as a front man for the AI science field rather than applying for data scientist roles. Auditioning, not appointed.</li>
+      <li><b>Earned:</b> B.S. in Applied Technology with a Data Science minor, UMGC, May 2026.</li>
+      <li><b>In progress:</b> a master's in Applied Artificial Intelligence at UMGC, coursework starting January 6, 2027. Pursuing, not earned yet.</li>
+      <li><b>Backgrounds:</b> theater arts, applied communications technology, linguistics study, computer science study, applied technology study, data analytics study, Twitch streaming.</li>
+      <li><b>Setting:</b> one house, one room camera, failures published alongside the wins. Nothing on this page gets bigger because a presenter showed up.</li>
+    </ul>
+    <details>
+      <summary>The deep reasoning: why the builder presents it</summary>
+      <p>Most AI reaches the public through marketing, or through papers almost nobody reads. Tank gets a third route: the person who built the instrument stands next to it and says what it does, what it does not do yet, and what broke this week. The model for that role is Neil deGrasse Tyson for space: a model, not an equivalence. He has the doctorate and the decades; this is an audition with a working house behind it.</p>
+      <p>The translation layer is the research problem, not decoration on it. Theater training is knowing when an explanation has lost the room. Linguistics study is why the same system behaves differently depending on how a person words a request. The technical study underneath is the check: claims here come from logs and tests in one real house, not from a roadmap.</p>
+      <p>The credential path runs alongside: a master's project thesis is planned on this work, with the hope that it carries into a doctorate later, so the credibility has merit. Planned and hoped. No doctorate exists or is claimed, and Tank stays not for sale either way.</p>
+    </details>
+  </details>
+</section>
+
+<footer>
+  <span><b>Tank</b> is a product of <a href="https://mortarpg.com">Mortar</a>.</span>
+<nav class="linkmap" aria-label="External link map">
+    <p><span class="linkmap-label">The sites</span><a href="https://mortarpg.com">Mortar</a><a href="https://tank.mortarpg.com">Tank</a><a href="https://pilot.mortarpg.com">Pilot</a><a href="https://coach.mortarpg.com">Coach</a><a href="https://publishing.mortarpg.com">Publishing</a><a href="https://stagehand.mortarpg.com">Stagehand</a><a href="https://autoenpurrtainment.com">AutoEnpurrtainment</a></p>
+    <p><span class="linkmap-label">Watch and join</span><a href="https://www.twitch.tv/autoenpurrtainment">Twitch: AutoEnpurrtainment</a><a href="https://www.twitch.tv/Pierce_G_">Twitch: Pierce_G_</a><a href="https://discord.gg/SRaFbuPWWF">Discord: theCatio</a></p>
+  </nav>
+  </footer>
+</div>
+<script>
+  // Fade and scroll, from AutoEnpurrtainment: chapters fade in as they arrive
+  // and back out as they leave, both directions. Reveal is added here, not in
+  // the markup, so the page is whole without script.
+  (function(){
+    var d = document, h = d.documentElement;
+    var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    h.classList.add('fx-on');
+    if(!reduced && 'IntersectionObserver' in window){
+      var els = d.querySelectorAll('section, footer');
+      els.forEach(function(el){ el.classList.add('reveal'); });
+      var io = new IntersectionObserver(function(es){
+        es.forEach(function(e){ e.target.classList.toggle('in', e.isIntersecting); });
+      }, {threshold:.08, rootMargin:'0px 0px -6% 0px'});
+      els.forEach(function(el){ io.observe(el); });
+    }
+    var btn = d.createElement('button');
+    btn.id = 'fxTop'; btn.type = 'button';
+    btn.textContent = '\u2191 At a Glance';
+    btn.setAttribute('aria-label', 'Back to the at a glance contents');
+    d.body.appendChild(btn);
+    btn.addEventListener('click', function(){
+      var t = d.getElementById('glance'), how = reduced ? 'auto' : 'smooth';
+      if(t){ t.scrollIntoView({behavior:how}); } else { scrollTo({top:0, behavior:how}); }
+    });
+    var ticking = false;
+    function update(){
+      ticking = false;
+      var y = scrollY, max = h.scrollHeight - innerHeight;
+      h.classList.toggle('fx-scrolled', y > 40);
+      h.classList.toggle('fx-end', max > 0 && y >= max - 40);
+      btn.classList.toggle('show', y > innerHeight * .6);
+    }
+    addEventListener('scroll', function(){
+      if(!ticking){ ticking = true; requestAnimationFrame(update); }
+    }, {passive:true});
+    addEventListener('resize', update);
+    update();
+  })();
+</script>
+</body>
+</html>
