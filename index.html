@@ -6,23 +6,23 @@
 <title>Tank: the house base, built in one house first | Mortar</title>
 <meta name="description" content="Tank is running in one house today: one room camera, an event log, a Discord bridge, and a dedicated box on the way. Local-first, consent-first, honest about what is not built yet.">
 <style>
-  :root{--bg:#0a0a0a;--panel:#141414;--panel2:#1b1b1b;--line:#2b2b2b;--text:#f2f2f2;--muted:#a8a8a8;--teal:#2dd4bf;--ok:#7bc47f;--warn:#e0b34c;--radius:14px}
+  :root{--bg:#0a0a0a;--panel:#141414;--panel2:#1b1b1b;--line:#2b2b2b;--text:#f2f2f2;--muted:#a8a8a8;--accent:#e06666;--ok:#7bc47f;--warn:#e0b34c;--radius:14px}
   *{box-sizing:border-box}html{scroll-behavior:smooth}
   body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-  a{color:var(--teal)}
+  a{color:var(--accent)}
   .wrap{max-width:1020px;margin:0 auto;padding:0 20px 64px}
   header{padding:52px 0 8px}
-  .kicker{color:var(--teal);letter-spacing:.22em;text-transform:uppercase;font-size:.78rem;font-weight:700}
+  .kicker{color:var(--accent);letter-spacing:.22em;text-transform:uppercase;font-size:.78rem;font-weight:700}
   h1{font-size:2.8rem;margin:.25em 0 .15em;line-height:1.1}
   .lede{color:var(--muted);max-width:62ch;font-size:1.08rem}
-  .rule{height:4px;background:var(--teal);border-radius:2px;margin:26px 0 6px}
+  .rule{height:4px;background:var(--accent);border-radius:2px;margin:26px 0 6px}
   h2{font-size:1.5rem;margin:0 0 6px}
-  h2 .small{display:block;font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);font-weight:700;margin-bottom:4px}
+  h2 .small{display:block;font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:4px}
   section{padding:38px 0 6px}
   section p{color:var(--muted);max-width:70ch}
   .glance{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:18px}
-  .tile{display:block;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:var(--radius);padding:16px 14px;text-decoration:none;color:var(--text)}
-  .tile:hover{border-color:var(--teal)}
+  .tile{display:block;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:var(--radius);padding:16px 14px;text-decoration:none;color:var(--text)}
+  .tile:hover{border-color:var(--accent)}
   .tile b{display:block;font-size:1rem;margin-bottom:2px}
   .tile span{color:var(--muted);font-size:.85rem}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:16px}
@@ -41,14 +41,14 @@
   .chip.cat{background:#20262b;color:#9fc3d8}
   .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
   .flow .step{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.9rem}
-  .flow .arr{color:var(--teal)}
-  .note{border-left:3px solid var(--teal);padding:2px 0 2px 14px;color:var(--muted);margin-top:16px;max-width:70ch}
+  .flow .arr{color:var(--accent)}
+  .note{border-left:3px solid var(--accent);padding:2px 0 2px 14px;color:var(--muted);margin-top:16px;max-width:70ch}
   footer{margin-top:56px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:.9rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
   .ex{font-size:.72rem;color:var(--muted);border:1px dashed #3a3a3a;border-radius:6px;padding:1px 6px;margin-left:8px;vertical-align:middle}
   .stage h2{font-size:clamp(38px,7vw,65px);line-height:1.05;letter-spacing:-.01em;margin:0 0 10px}
   .stage .hook{color:var(--text);font-size:1.35rem;font-weight:600;line-height:1.3;margin:0 0 18px;max-width:34ch}
   .stage details{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:0 18px;max-width:760px}
-  .stage summary{cursor:pointer;padding:15px 0;font-weight:700;color:var(--teal)}
+  .stage summary{cursor:pointer;padding:15px 0;font-weight:700;color:var(--accent)}
   .stage summary:hover{text-decoration:underline}
   .stage .specs{margin:0 0 6px;padding-left:20px;color:var(--muted)}
   .stage .specs li{margin:7px 0}
@@ -81,9 +81,9 @@
   .reveal.in{opacity:1; transform:none}
   .tile{transition:border-color .25s, transform .25s, box-shadow .25s}
   .tile:hover{transform:translateY(-3px); box-shadow:0 12px 32px rgba(0,0,0,.45)}
-  #fxTop{position:fixed; right:1.1rem; bottom:1.2rem; z-index:60; padding:.6rem 1rem; border:1px solid var(--line); border-radius:999px; background:rgba(10,10,10,.88); color:var(--teal); font:600 .8rem/1 "Segoe UI", system-ui, sans-serif; letter-spacing:.14em; text-transform:uppercase; cursor:pointer; opacity:0; transform:translateY(10px); pointer-events:none; transition:opacity .45s ease, transform .45s ease}
+  #fxTop{position:fixed; right:1.1rem; bottom:1.2rem; z-index:60; padding:.6rem 1rem; border:1px solid var(--line); border-radius:999px; background:rgba(10,10,10,.88); color:var(--accent); font:600 .8rem/1 "Segoe UI", system-ui, sans-serif; letter-spacing:.14em; text-transform:uppercase; cursor:pointer; opacity:0; transform:translateY(10px); pointer-events:none; transition:opacity .45s ease, transform .45s ease}
   #fxTop.show{opacity:1; transform:none; pointer-events:auto}
-  #fxTop:hover{border-color:var(--teal)}
+  #fxTop:hover{border-color:var(--accent)}
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     header > *{animation:none}
@@ -100,8 +100,8 @@
   .linkmap{flex-basis:100%;width:100%;margin-top:14px;font-size:.82rem;line-height:1.6}
   .linkmap p{margin:.35rem 0}
   .linkmap-label{display:inline-block;margin-right:.5rem;color:var(--muted);font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
-  .linkmap a{display:inline-block;margin:0 .35rem .35rem 0;padding:.12rem .55rem;border:1px solid var(--line);border-radius:999px;color:var(--teal);text-decoration:none}
-  .linkmap a:hover{border-color:var(--teal)}
+  .linkmap a{display:inline-block;margin:0 .35rem .35rem 0;padding:.12rem .55rem;border:1px solid var(--line);border-radius:999px;color:var(--accent);text-decoration:none}
+  .linkmap a:hover{border-color:var(--accent)}
 </style>
 </head>
 <body>
